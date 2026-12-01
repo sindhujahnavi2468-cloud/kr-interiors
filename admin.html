@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KR Interiors Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A160F;--deep:#7E6119;--gold:#B08A2E;--ivory:#FBF8F1;--stone:#F0E9D8;--line:#DED3B8;--red:#B23A2E;--green:#1E7F52}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 'Montserrat',system-ui,sans-serif;color:var(--ink);background:var(--stone)}
+button{font:500 14px 'Montserrat',sans-serif;cursor:pointer}
+input,select,textarea{font:400 15px 'Montserrat',sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+label{display:grid;gap:5px;font-weight:500;font-size:13px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{padding:10px 18px;border-radius:6px;border:1.5px solid var(--ink);background:var(--ink);color:#F4E2A8}
+.btn:hover{background:var(--deep);border-color:var(--deep)}
+.btn.alt{background:#fff;color:var(--ink);border-color:var(--gold)}.btn.alt:hover{background:var(--ivory)}
+.btn.del{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.sm{padding:6px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:600}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{background:var(--ivory);padding:36px;border-radius:12px;width:min(380px,100%);display:grid;gap:16px;border:1px solid var(--line)}
+.login-box h1{font-size:28px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+#app{display:none}
+.top{position:sticky;top:0;z-index:10;background:var(--ivory);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:24px;margin-right:auto}
+#status{font-size:13px;color:var(--deep)}#status.bad{color:var(--red)}#status.ok{color:var(--green)}
+.tabs{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px;color:var(--deep);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--gold)}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--ivory);border:1px solid var(--line);border-radius:12px;padding:24px;margin-bottom:20px}
+.card h2{font-size:24px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--deep);font-size:13px}
+.banner{background:#FFF3D0;border:1px solid #E3CE86;padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:14px}
+.drop{border:2px dashed var(--gold);border-radius:10px;padding:26px;text-align:center;background:#fff;color:var(--deep)}
+.drop.over{border-color:var(--ink);background:var(--stone)}
+.queue{display:grid;gap:8px;margin-top:14px}
+.q{font-size:13px;display:grid;gap:4px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.item{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;display:grid}
+.thumb{aspect-ratio:4/3;background:var(--stone);position:relative;overflow:hidden}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:8px;top:8px;background:rgba(26,22,15,.88);color:#fff;font-size:11px;padding:2px 9px;border-radius:99px}
+.item .b{padding:10px;display:grid;gap:8px}
+.item .row button{flex:1}
+.cat-row,.lrow{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;display:grid;gap:12px;background:#fff}
+.preview{margin-top:10px;max-width:320px}
+.preview img,.preview video{width:100%;border-radius:8px;display:block;background:var(--stone)}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="login-box" id="loginForm">
+    <h1>KR Interiors admin</h1>
+    <label>Password<input type="password" id="pw" autocomplete="current-password" autofocus></label>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="in">
+      <h1>KR Interiors admin</h1>
+      <span id="status"></span>
+      <button class="btn alt sm" id="saveNow">Save now</button>
+      <a class="btn alt sm" href="index.html" target="_blank" style="text-decoration:none">View site</a>
+      <button class="btn alt sm" id="logout">Log out</button>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-t="media" class="on">Photos and videos</button>
+      <button data-t="cats">Sections</button>
+      <button data-t="lists">Numbers, reviews, FAQ</button>
+      <button data-t="site">Site settings</button>
+    </div>
+  </div>
+
+  <main>
+    <div id="cfgBanner" class="banner" style="display:none">JSONBin is not configured yet. Add your Bin ID and Master Key in the CONFIG block at the top of this file. Changes will not be saved until then.</div>
+
+    <section class="panel on" id="p-media">
+      <div class="card">
+        <h2>Add to a section</h2>
+        <label style="max-width:360px">Section<select id="catSel"></select></label>
+        <div class="drop" id="drop" style="margin-top:16px">
+          <p>Drag photos and videos here, or</p>
+          <p style="margin-top:10px"><button class="btn" id="pick" type="button">Choose files</button></p>
+          <input type="file" id="file" multiple accept="image/*,video/*" hidden>
+          <p class="hint" style="margin-top:10px">Videos up to about 100 MB each upload on the free Cloudinary plan.</p>
+        </div>
+        <div class="queue" id="queue"></div>
+        <div class="row" style="margin-top:18px;align-items:flex-end">
+          <label style="flex:2;min-width:240px">Or add a link (YouTube or direct video/image link)<input id="linkUrl" placeholder="https://youtube.com/watch?v=..."></label>
+          <label style="flex:1;min-width:160px">Title (optional)<input id="linkTitle"></label>
+          <button class="btn" id="addLink">Add link</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 id="itemsTitle">Items</h2>
+        <p class="hint">Each item can have a title and a short detail line (for example the area and type of home). They show over the photo on the website.</p>
+        <div class="items" id="items"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-cats">
+      <div class="card">
+        <h2>Sections on the website</h2>
+        <p class="hint" style="margin-bottom:16px">Each section is its own block in "Our work". "Vertical videos" suits phone reels; "Gallery" suits photos and wide videos.</p>
+        <div id="catList"></div>
+        <button class="btn" id="addCat">Add a section</button>
+      </div>
+    </section>
+
+    <section class="panel" id="p-lists"><div id="listsWrap"></div></section>
+
+    <section class="panel" id="p-site">
+      <div class="card">
+        <h2>Hero (top of the home page)</h2>
+        <div class="grid2">
+          <label>Headline<input data-s="heroHeadline"></label>
+          <label>Sub text<input data-s="heroSub"></label>
+        </div>
+        <p class="hint" style="margin:16px 0 8px">Hero image or video. It shows inside the arch shape, so a portrait photo or video works best.</p>
+        <div class="row"><button class="btn alt sm" data-up="hero">Upload hero media</button><button class="btn del sm" data-clear="hero">Remove</button></div>
+        <div class="preview" id="pv-hero"></div>
+      </div>
+      <div class="card">
+        <h2>Logo and studio photo</h2>
+        <div class="grid2">
+          <div><p class="hint" style="margin-bottom:8px">Logo (shown in a round frame in the top bar)</p><div class="row"><button class="btn alt sm" data-up="logo">Upload logo</button><button class="btn del sm" data-clear="logo">Remove</button></div><div class="preview" id="pv-logo"></div></div>
+          <div><p class="hint" style="margin-bottom:8px">Studio / team photo (About section, arch shape)</p><div class="row"><button class="btn alt sm" data-up="about">Upload photo</button><button class="btn del sm" data-clear="about">Remove</button></div><div class="preview" id="pv-about"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>About and contact</h2>
+        <label>About text<textarea data-s="aboutText" style="min-height:140px"></textarea></label>
+        <div class="grid2" style="margin-top:16px">
+          <label>Phone 1 (as shown)<input data-s="phone1"></label>
+          <label>Phone 2 (as shown, optional)<input data-s="phone2"></label>
+          <label>WhatsApp number (country code, no + or spaces)<input data-s="whatsapp"></label>
+          <label>Location text<input data-s="location"></label>
+          <label>Instagram link<input data-s="instagram"></label>
+          <label>YouTube link (optional)<input data-s="youtube"></label>
+          <label>Google reviews link (optional)<input data-s="reviewsUrl"></label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<input type="file" id="singleFile" hidden>
+
+<script>
+/* ============ CONFIG: fill these in ============ */
+const CONFIG = {
+  ADMIN_PASSWORD: 'admin123',          // change this
+  CLOUD_NAME:     'dba4lfjm1',
+  UPLOAD_PRESET:  'kr_interiors',
+  JSONBIN_ID:     '6b0e44229ae09061bb8dc0f2',
+  JSONBIN_KEY:    '$2a$10$ImStXXAIlDEmCTrMX6OTWOX4BXtOZvfLbtYYgpsR7r1Aea5QehPJm',
+  FOLDER:         'kr-interiors'
+};
+
+const DEFAULTS = {
+  settings: {
+    heroHeadline: 'Elevating homes with elegant design.',
+    heroSub: 'Interiors in Hyderabad and Kamareddy, planned, built and finished by one team.',
+    heroMedia: { type: '', url: '' },
+    logoUrl: '',
+    aboutText: 'KR Interiors is a Telangana interior design studio working on homes, offices and renovations in Hyderabad and Kamareddy.\n\nFrom the first sketch to the final finish, you deal with one team for design, materials, execution and handover.',
+    aboutImage: '',
+    phone1: '+91 00000 00000',
+    phone2: '',
+    whatsapp: '910000000000',
+    instagram: 'https://instagram.com/kr_interiors_77',
+    youtube: '',
+    location: 'Hyderabad and Kamareddy, Telangana',
+    reviewsUrl: ''
+  },
+  categories: [
+    { id: 'tours',     name: 'Project tours',       shape: 'reels', desc: 'Walkthroughs of finished projects.', items: [] },
+    { id: 'living',    name: 'Living and dining',   shape: 'grid',  desc: 'Comfortable, well-lit spaces for family and guests.', items: [] },
+    { id: 'kitchens',  name: 'Modular kitchens',    shape: 'grid',  desc: 'Kitchens planned around how you cook and store.', items: [] },
+    { id: 'bedrooms',  name: 'Bedroom interiors',   shape: 'grid',  desc: 'Bedrooms built for rest and storage.', items: [] },
+    { id: 'wardrobes', name: 'Custom wardrobes',    shape: 'grid',  desc: 'Wardrobes made to your room\u2019s exact layout.', items: [] },
+    { id: 'office',    name: 'Office interiors',    shape: 'grid',  desc: 'Workspaces that look sharp and work well.', items: [] },
+    { id: 'renovation',name: 'Renovations',         shape: 'grid',  desc: 'Before and after, from our renovation projects.', items: [] },
+    { id: 'onsite',    name: 'On site',             shape: 'grid',  desc: 'Work in progress, straight from our sites.', items: [] }
+  ],
+  stats: [], reviews: [],
+  services: [
+    { title: 'Home interiors', text: 'Complete interiors for apartments, villas and independent houses, planned around how you live.' },
+    { title: 'Office interiors', text: 'Offices and commercial spaces designed to look professional and work for your team.' },
+    { title: 'Renovation', text: 'Refresh or rebuild an existing space with new layouts, finishes and storage.' },
+    { title: 'Modular kitchens', text: 'Kitchens planned around your cooking, storage and workflow.' },
+    { title: 'Wardrobes and bedrooms', text: 'Wardrobes and bedroom units built to the room\u2019s exact layout.' },
+    { title: 'Living and dining', text: 'Comfortable, well-lit living and dining spaces with TV units, storage and lighting.' },
+    { title: 'Pooja and study units', text: 'Pooja units and study or work corners that fit neatly into your home.' },
+    { title: 'False ceilings and lighting', text: 'Ceiling and lighting plans that finish the room.' }
+  ],
+  why: [
+    { title: 'One team, start to finish', text: 'Design, materials and execution are handled together, so nothing gets lost between steps.' },
+    { title: 'Quality materials', text: 'Materials and finishes chosen for how they look and how long they last.' },
+    { title: 'Neat finishing', text: 'Careful detailing so the finished space looks as planned.' },
+    { title: 'Clear workflow', text: 'You know what happens next and when, from the first call to handover.' },
+    { title: 'Made for you', text: 'Designs shaped around how you live and work, not a fixed template.' }
+  ],
+  faqs: [
+    { q: 'What does turnkey interiors mean?', a: 'One team handles the whole job: planning, design, materials, execution and finishing, so you do not have to coordinate separate vendors.' },
+    { q: 'How do I get a quote?', a: 'Fill in the form on this page or message us on WhatsApp with your property type, area and budget. We reply with next steps and a time to talk.' },
+    { q: 'Which areas do you work in?', a: 'We work in Hyderabad and Kamareddy. Message us your location and we will confirm.' },
+    { q: 'Do you do offices and renovations?', a: 'Yes. We handle homes, offices and renovation projects.' },
+    { q: 'Can I choose only a kitchen or a wardrobe?', a: 'Yes. You can ask for a full space or a single unit such as a kitchen, wardrobe or pooja unit.' }
+  ]
+};
+
+const LISTS = {
+  stats: { title: 'Numbers (stats cards)', add: 'Add a number', hint: 'Use real figures only, for example 100+ and Homes completed. The numbers section stays hidden while this list is empty.',
+    fields: [['num', 'Number (e.g. 100+)', 'input'], ['label', 'Label (e.g. Homes completed)', 'input'], ['note', 'Short line (optional)', 'input']] },
+  reviews: { title: 'Client reviews', add: 'Add a review', hint: 'Paste real reviews from Google or WhatsApp, with the client name. The reviews section stays hidden while this list is empty.',
+    fields: [['name', 'Client name', 'input'], ['text', 'Review text', 'textarea'], ['when', 'Source (e.g. Google review)', 'input']] },
+  services: { title: 'Services', add: 'Add a service', hint: 'Shown in "What we design and build".',
+    fields: [['title', 'Title', 'input'], ['text', 'Description', 'textarea']] },
+  why: { title: 'Why choose us', add: 'Add a point', hint: 'Short promises that set the studio apart. Keep them true to how they work.',
+    fields: [['title', 'Title', 'input'], ['text', 'Description', 'textarea']] },
+  faqs: { title: 'FAQ', add: 'Add a question', hint: 'Shown as an accordion near the bottom of the site.',
+    fields: [['q', 'Question', 'input'], ['a', 'Answer', 'textarea']] }
+};
+
+/* ============ helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const isYT = u => /youtube\.com|youtu\.be/.test(u || '');
+const ytId = u => { const m = (u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : null; };
+const isVideoUrl = u => isYT(u) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) || (u || '').includes('/video/upload/');
+const cfgOK = v => v && !v.startsWith('YOUR_');
+const jsonbinOK = () => cfgOK(CONFIG.JSONBIN_ID) && cfgOK(CONFIG.JSONBIN_KEY);
+const cloudOK = () => cfgOK(CONFIG.CLOUD_NAME) && cfgOK(CONFIG.UPLOAD_PRESET);
+const clone = o => JSON.parse(JSON.stringify(o));
+function imgUrl(u, w) {
+  if (u && u.includes('/image/upload/') && !/\/upload\/[a-z]_/.test(u)) return u.replace('/upload/', '/upload/f_auto,q_auto,w_' + w + '/');
+  return u;
+}
+function posterUrl(url) {
+  if (isYT(url)) { const id = ytId(url); return id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : null; }
+  if (url.includes('/video/upload/')) return url.replace('/video/upload/', '/video/upload/so_0,w_500,f_jpg/').replace(/\.\w+$/, '.jpg');
+  return null;
+}
+
+let DATA = clone(DEFAULTS);
+let curCat = null, saveTimer = null;
+
+/* ============ login ============ */
+function showApp() { $('login').style.display = 'none'; $('app').style.display = 'block'; init(); }
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('pw').value === CONFIG.ADMIN_PASSWORD) { try { sessionStorage.setItem('kr_admin', '1'); } catch (x) {} showApp(); }
+  else $('loginErr').textContent = 'Wrong password. Try again.';
+});
+$('logout').onclick = () => { try { sessionStorage.removeItem('kr_admin'); } catch (x) {} location.reload(); };
+try { if (sessionStorage.getItem('kr_admin') === '1') showApp(); } catch (x) {}
+
+/* ============ load / save ============ */
+function setStatus(t, cls) { const s = $('status'); s.textContent = t; s.className = cls || ''; }
+async function init() {
+  if (!jsonbinOK()) $('cfgBanner').style.display = 'block';
+  else {
+    setStatus('Loading…');
+    try {
+      const r = await fetch('https://api.jsonbin.io/v3/b/' + CONFIG.JSONBIN_ID + '/latest', { headers: { 'X-Master-Key': CONFIG.JSONBIN_KEY, 'X-Bin-Meta': 'false' } });
+      if (!r.ok) throw new Error('JSONBin error ' + r.status);
+      const rec = await r.json();
+      const list = k => Array.isArray(rec[k]) ? rec[k] : clone(DEFAULTS[k]);
+      DATA = {
+        settings: Object.assign({}, DEFAULTS.settings, rec.settings || {}),
+        categories: Array.isArray(rec.categories) && rec.categories.length ? rec.categories : clone(DEFAULTS.categories),
+        stats: list('stats'), reviews: list('reviews'), services: list('services'), why: list('why'), faqs: list('faqs')
+      };
+      setStatus('Loaded', 'ok');
+    } catch (e) { setStatus('Could not load: ' + e.message, 'bad'); }
+  }
+  curCat = DATA.categories[0].id;
+  renderAll();
+}
+function schedule() { setStatus('Unsaved changes'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1200); }
+async function save() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!jsonbinOK()) return setStatus('JSONBin not configured', 'bad');
+  setStatus('Saving…');
+  try {
+    const r = await fetch('https://api.jsonbin.io/v3/b/' + CONFIG.JSONBIN_ID, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': CONFIG.JSONBIN_KEY },
+      body: JSON.stringify(DATA)
+    });
+    if (!r.ok) throw new Error((await r.text()).slice(0, 120));
+    setStatus('Saved', 'ok');
+  } catch (e) { setStatus('Save failed: ' + e.message, 'bad'); }
+}
+$('saveNow').onclick = save;
+
+/* ============ Cloudinary ============ */
+function upload(file, onProg) {
+  return new Promise((res, rej) => {
+    if (!cloudOK()) return rej(new Error('Cloudinary not configured'));
+    const x = new XMLHttpRequest();
+    x.open('POST', 'https://api.cloudinary.com/v1_1/' + CONFIG.CLOUD_NAME + '/auto/upload');
+    x.upload.onprogress = e => e.lengthComputable && onProg(e.loaded / e.total);
+    x.onload = () => {
+      try { const j = JSON.parse(x.responseText); x.status < 300 ? res(j) : rej(new Error((j.error && j.error.message) || 'Upload failed')); }
+      catch (e) { rej(e); }
+    };
+    x.onerror = () => rej(new Error('Network error'));
+    const f = new FormData();
+    f.append('file', file); f.append('upload_preset', CONFIG.UPLOAD_PRESET);
+    if (CONFIG.FOLDER) f.append('folder', CONFIG.FOLDER);
+    x.send(f);
+  });
+}
+
+/* ============ render ============ */
+function renderAll() { renderCatSel(); renderItems(); renderCats(); renderLists(); renderSettings(); }
+const cat = () => DATA.categories.find(c => c.id === curCat) || DATA.categories[0];
+
+function renderCatSel() {
+  $('catSel').innerHTML = DATA.categories.map(c => '<option value="' + esc(c.id) + '"' + (c.id === curCat ? ' selected' : '') + '>' + esc(c.name) + ' (' + (c.items || []).length + ')</option>').join('');
+}
+$('catSel').onchange = e => { curCat = e.target.value; renderItems(); };
+
+function renderItems() {
+  const c = cat();
+  $('itemsTitle').textContent = c.name + ': ' + (c.items || []).length + ' item(s)';
+  if (!(c.items || []).length) { $('items').innerHTML = '<p class="hint" style="margin-top:12px">Nothing here yet. Upload files or add a link above.</p>'; return; }
+  $('items').innerHTML = c.items.map((it, i) => {
+    let th;
+    if (it.type === 'video') {
+      const p = posterUrl(it.url);
+      th = p ? '<img src="' + esc(p) + '" alt="">' : '<video src="' + esc(it.url) + '#t=0.1" preload="metadata" muted></video>';
+    } else th = '<img src="' + esc(imgUrl(it.url, 400)) + '" alt="">';
+    return '<div class="item" data-i="' + i + '"><div class="thumb">' + th + '<span class="tag">' + (it.type === 'video' ? 'Video' : 'Photo') + '</span></div>' +
+      '<div class="b"><input data-act="title" value="' + esc(it.title || '') + '" placeholder="Title (optional)">' +
+      '<input data-act="meta" value="' + esc(it.meta || '') + '" placeholder="Detail, e.g. Kukatpally · 3 BHK">' +
+      '<div class="row"><button class="btn alt sm" data-act="up" ' + (i === 0 ? 'disabled' : '') + '>Earlier</button><button class="btn alt sm" data-act="down" ' + (i === c.items.length - 1 ? 'disabled' : '') + '>Later</button></div>' +
+      '<select data-act="move"><option value="">Move to…</option>' + DATA.categories.filter(x => x.id !== c.id).map(x => '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>').join('') + '</select>' +
+      '<button class="btn del sm" data-act="del">Delete</button></div></div>';
+  }).join('');
+}
+$('items').addEventListener('input', e => {
+  const a = e.target.dataset.act; if (a !== 'title' && a !== 'meta') return;
+  cat().items[+e.target.closest('.item').dataset.i][a] = e.target.value; schedule();
+});
+$('items').addEventListener('change', e => {
+  if (e.target.dataset.act !== 'move' || !e.target.value) return;
+  const i = +e.target.closest('.item').dataset.i, items = cat().items;
+  const [it] = items.splice(i, 1);
+  DATA.categories.find(x => x.id === e.target.value).items.push(it);
+  renderCatSel(); renderItems(); schedule();
+});
+$('items').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.closest('.item').dataset.i, items = cat().items, a = b.dataset.act;
+  if (a === 'del') { if (!confirm('Delete this item from the site? (The file stays in Cloudinary.)')) return; items.splice(i, 1); }
+  else if (a === 'up' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+  else if (a === 'down' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+  else return;
+  renderCatSel(); renderItems(); schedule();
+});
+
+/* upload queue */
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => { handleFiles([...e.target.files]); e.target.value = ''; };
+const drop = $('drop');
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFiles([...e.dataTransfer.files]));
+
+async function handleFiles(files) {
+  if (!cloudOK()) return alert('Cloudinary is not configured. Add CLOUD_NAME and UPLOAD_PRESET in the CONFIG block of admin.html.');
+  const target = cat();
+  for (const f of files) {
+    if (!/^(image|video)\//.test(f.type)) continue;
+    const q = document.createElement('div'); q.className = 'q';
+    q.innerHTML = '<span>' + esc(f.name) + '</span><div class="bar"><i></i></div>';
+    $('queue').appendChild(q);
+    try {
+      const j = await upload(f, p => { q.querySelector('i').style.width = Math.round(p * 100) + '%'; });
+      target.items.push({ id: uid(), type: j.resource_type === 'video' ? 'video' : 'image', url: j.secure_url, title: '', meta: '' });
+      q.querySelector('span').textContent = f.name + ': done';
+      renderCatSel(); if (target.id === curCat) renderItems(); schedule();
+    } catch (err) { q.querySelector('span').textContent = f.name + ': failed (' + err.message + ')'; q.style.color = 'var(--red)'; }
+    setTimeout(() => q.remove(), 6000);
+  }
+}
+$('addLink').onclick = () => {
+  const url = $('linkUrl').value.trim(); if (!url) return;
+  cat().items.push({ id: uid(), type: isVideoUrl(url) ? 'video' : 'image', url, title: $('linkTitle').value.trim(), meta: '' });
+  $('linkUrl').value = ''; $('linkTitle').value = '';
+  renderCatSel(); renderItems(); schedule();
+};
+
+/* categories */
+function renderCats() {
+  $('catList').innerHTML = DATA.categories.map((c, i) =>
+    '<div class="cat-row" data-i="' + i + '"><div class="grid2"><label>Name<input data-f="name" value="' + esc(c.name) + '"></label>' +
+    '<label>Layout<select data-f="shape"><option value="grid"' + (c.shape !== 'reels' ? ' selected' : '') + '>Gallery (photos and wide videos)</option><option value="reels"' + (c.shape === 'reels' ? ' selected' : '') + '>Vertical videos (reels)</option></select></label></div>' +
+    '<label>Short description<input data-f="desc" value="' + esc(c.desc || '') + '"></label>' +
+    '<div class="row"><button class="btn alt sm" data-a="up"' + (i === 0 ? ' disabled' : '') + '>Move up</button><button class="btn alt sm" data-a="down"' + (i === DATA.categories.length - 1 ? ' disabled' : '') + '>Move down</button>' +
+    '<span class="hint" style="margin-left:auto">' + (c.items || []).length + ' item(s)</span><button class="btn del sm" data-a="del">Delete section</button></div></div>'
+  ).join('');
+}
+$('catList').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  DATA.categories[+e.target.closest('.cat-row').dataset.i][f] = e.target.value; schedule();
+});
+$('catList').addEventListener('change', e => { if (e.target.dataset.f === 'shape') { DATA.categories[+e.target.closest('.cat-row').dataset.i].shape = e.target.value; schedule(); } });
+$('catList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.closest('.cat-row').dataset.i, L = DATA.categories, a = b.dataset.a;
+  if (a === 'del') {
+    if (L.length === 1) return alert('Keep at least one section.');
+    if (!confirm('Delete "' + L[i].name + '" and everything in it from the site?')) return;
+    L.splice(i, 1); if (!L.find(c => c.id === curCat)) curCat = L[0].id;
+  } else if (a === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  else if (a === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else return;
+  renderAll(); schedule();
+});
+$('addCat').onclick = () => {
+  const name = prompt('Name of the new section (e.g. False ceilings):'); if (!name || !name.trim()) return;
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + uid().slice(0, 3);
+  DATA.categories.push({ id, name: name.trim(), shape: 'grid', desc: '', items: [] });
+  curCat = id; renderAll(); schedule();
+};
+
+/* list editors */
+function renderLists() {
+  $('listsWrap').innerHTML = Object.keys(LISTS).map(k => {
+    const L = LISTS[k], arr = DATA[k] || [];
+    return '<div class="card"><h2>' + L.title + '</h2><p class="hint" style="margin-bottom:14px">' + L.hint + '</p>' +
+      (arr.length ? '' : '<p class="hint" style="margin-bottom:14px">Empty for now.</p>') +
+      arr.map((row, i) =>
+        '<div class="lrow" data-k="' + k + '" data-i="' + i + '">' +
+        L.fields.map(f => '<label>' + f[1] + (f[2] === 'textarea'
+          ? '<textarea data-f="' + f[0] + '">' + esc(row[f[0]] || '') + '</textarea>'
+          : '<input data-f="' + f[0] + '" value="' + esc(row[f[0]] || '') + '">') + '</label>').join('') +
+        '<div class="row"><button class="btn alt sm" data-a="up"' + (i === 0 ? ' disabled' : '') + '>Move up</button><button class="btn alt sm" data-a="down"' + (i === arr.length - 1 ? ' disabled' : '') + '>Move down</button><button class="btn del sm" data-a="del" style="margin-left:auto">Remove</button></div></div>'
+      ).join('') +
+      '<button class="btn" data-add="' + k + '">' + L.add + '</button></div>';
+  }).join('');
+}
+$('listsWrap').addEventListener('input', e => {
+  const f = e.target.dataset.f, row = e.target.closest('.lrow'); if (!f || !row) return;
+  DATA[row.dataset.k][+row.dataset.i][f] = e.target.value; schedule();
+});
+$('listsWrap').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.add) {
+    const k = b.dataset.add, blank = {}; LISTS[k].fields.forEach(f => blank[f[0]] = '');
+    DATA[k].push(blank); renderLists(); schedule(); return;
+  }
+  const row = b.closest('.lrow'); if (!row) return;
+  const k = row.dataset.k, i = +row.dataset.i, L = DATA[k], a = b.dataset.a;
+  if (a === 'del') { if (!confirm('Remove this entry?')) return; L.splice(i, 1); }
+  else if (a === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+  else if (a === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+  else return;
+  renderLists(); schedule();
+});
+
+/* settings */
+function renderSettings() {
+  document.querySelectorAll('[data-s]').forEach(el => { el.value = DATA.settings[el.dataset.s] || ''; });
+  const s = DATA.settings;
+  $('pv-hero').innerHTML = s.heroMedia && s.heroMedia.url ? (s.heroMedia.type === 'video' ? '<video src="' + esc(s.heroMedia.url) + '" muted loop autoplay playsinline></video>' : '<img src="' + esc(imgUrl(s.heroMedia.url, 600)) + '" alt="">') : '<p class="hint">No hero media yet. The site shows the KR Interiors logo in the arch.</p>';
+  $('pv-logo').innerHTML = s.logoUrl ? '<img src="' + esc(imgUrl(s.logoUrl, 400)) + '" alt="">' : '<p class="hint">No logo uploaded. The site uses logo.png from its folder.</p>';
+  $('pv-about').innerHTML = s.aboutImage ? '<img src="' + esc(imgUrl(s.aboutImage, 600)) + '" alt="">' : '<p class="hint">No photo yet. The site shows the logo.</p>';
+}
+document.querySelectorAll('[data-s]').forEach(el => el.addEventListener('input', () => { DATA.settings[el.dataset.s] = el.value; schedule(); }));
+
+let singleTarget = null;
+document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => {
+  if (!cloudOK()) return alert('Cloudinary is not configured. Add CLOUD_NAME and UPLOAD_PRESET in the CONFIG block of admin.html.');
+  singleTarget = b.dataset.up;
+  $('singleFile').accept = singleTarget === 'hero' ? 'image/*,video/*' : 'image/*';
+  $('singleFile').click();
+});
+$('singleFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const t = singleTarget; setStatus('Uploading…');
+  try {
+    const j = await upload(f, p => setStatus('Uploading ' + Math.round(p * 100) + '%'));
+    if (t === 'hero') DATA.settings.heroMedia = { type: j.resource_type === 'video' ? 'video' : 'image', url: j.secure_url };
+    else if (t === 'logo') DATA.settings.logoUrl = j.secure_url;
+    else DATA.settings.aboutImage = j.secure_url;
+    renderSettings(); schedule();
+  } catch (err) { setStatus('Upload failed: ' + err.message, 'bad'); }
+};
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => {
+  const t = b.dataset.clear;
+  if (t === 'hero') DATA.settings.heroMedia = { type: '', url: '' };
+  else if (t === 'logo') DATA.settings.logoUrl = '';
+  else DATA.settings.aboutImage = '';
+  renderSettings(); schedule();
+});
+
+/* tabs */
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
+});
+window.addEventListener('beforeunload', e => { if (saveTimer) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
